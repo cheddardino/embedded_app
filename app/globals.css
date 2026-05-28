@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #f6f7f9;
+  color: #111827;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+@layer components {
+  .tap-card {
+    @apply rounded-lg border border-line bg-panel shadow-soft;
+  }
+
+  .tap-input {
+    @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:bg-gray-100;
+  }
+
+  .tap-label {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .tap-button {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .tap-button-primary {
+    @apply tap-button bg-brand text-white hover:bg-teal-800;
+  }
+
+  .tap-button-secondary {
+    @apply tap-button border border-line bg-white text-ink hover:bg-gray-50;
+  }
+
+  .tap-button-danger {
+    @apply tap-button bg-danger text-white hover:bg-red-800;
+  }
+
+  .tap-th {
+    @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+
+  .tap-td {
+    @apply border-t border-line px-4 py-3 text-sm text-ink;
+  }
+}

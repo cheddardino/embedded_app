@@ -1,0 +1,321 @@
+﻿Polytechnic University of the Philippines   
+College of Engineering
+Computer Engineering Department
+________________
+
+
+CMPE 409 
+EMBEDDED SYSTEMS
+
+
+
+
+
+
+
+
+TapIn: 
+A Smart Classroom Device for Real-Time Attendance
+Monitoring and Seat Assignment
+
+
+
+
+
+
+
+
+A Project Proposal
+
+
+Submitted by:
+Group 2
+Bithao, Daniel D.
+Esparrago, Jonnah E. 
+Francisco, Vanessa M. 
+Lorzano, Lorenzo Jaimes C. 
+Madriaga, Bryle R.
+Naval, Jan Francis H. 
+Recote, Jean Terry L. 
+
+
+
+
+Course/Section:
+BSCpE 4-1
+
+
+
+
+Submitted to:
+Engr. Rufo I. Marasigan Jr., DEng-CpE, PCpE 
+
+
+
+
+Date Submitted:
+15  May 2026
+
+
+1. INTRODUCTION 
+
+
+Managing student attendance and seating arrangements in academic institutions has long relied on manual, paper-based processes that are time-consuming, error-prone, and inefficient. In traditional classroom settings, faculty members prepare attendance files at the start of each semester, call students by name one by one, and manually record who is present, late, or absent — a process that requires the instructor's full attention and time that could otherwise be spent on teaching (Al Hajri et al., 2019). This is no different in the Computer Engineering department of the Polytechnic University of the Philippines (PUP), where attendance is currently taken through printed sheets that students sign upon entering the classroom.
+
+
+Beyond attendance, examination management introduces another layer of administrative burden. Facilitators must manually count the total number of registered students, select appropriate rooms, allocate students accordingly, and prepare individual seating lists for each exam (Iro et al., 2025). In PUP, this is further reflected during departmental examinations, where students must check a printed seating chart, taped on the door of the examination room, just to locate their assigned seat and confirm the subject of the exam before they can even enter.
+
+
+These developments highlight the growing need for an integrated solution that addresses both challenges at once. Rather than treating attendance monitoring and seat assignment as separate administrative tasks, a single automated device can handle both simultaneously, recording whether a student is present, late, or absent the moment they arrive, while instantly informing them of their designated seat number. This eliminates the inefficiencies that departments like the Computer Engineering department of PUP continue to face today, and represents a practical step toward smarter, more efficient classroom and examination management.
+
+
+2. PROJECT OVERVIEW
+
+
+Project Description
+TapIn is an educational device developed using embedded systems technology that makes it easy for students to take attendance and be assigned seats through just one operation. This system is designed for the Department of Computer Engineering at Polytechnic University of the Philippines, and Section 4-1 will be used as the pilot project for testing.
+
+
+This application utilizes RFID technology, where students tap their ID cards as they enter the room. If the ID tap is successful, it registers the student’s attendance status as “Present” or “Late,” depending on the scheduled class time, and also displays the student’s seat number during that particular session. Those who fail to tap their ID cards are automatically marked “Absent” when the designated attendance period ends.
+All attendance records, student information, and session data are stored in Supabase, a cloud-based PostgreSQL database, which the ESP32 microcontroller communicates with in real-time via WiFi. Faculty members and administrators can manage the system entirely through a web-based dashboard accessible via any browser; no physical input device is required on the hardware unit itself. Through this dashboard, the faculty can register students and their corresponding RFID card IDs, configure session parameters such as total seat count and attendance time window, and monitor attendance status in real time. 
+
+
+The TapIn system integrates attendance and seat assignment into a simple task for students upon entering the room.
+
+
+Objectives:
+1. Automatically track the presence of each student in the class based on his/her entry using an RFID tap and classify each student as either being present, late, or absent based on a predefined time window.
+2. Assign and display each student's designated seat number on the LCD screen simultaneously upon a successful RFID tap. 
+3. Combine attendance tracking and seat assignment into a single tap operation, eliminating the need for separate manual processes at the start of each class or examination. 
+4. Provide a web-based dashboard that allows faculty and administrators to register students, configure session parameters, including total number of seats, attendance time window, and session type, and monitor attendance in real time without requiring any physical input on the device itself. 
+5. Store all attendance logs, student records, and session data in a cloud-based database (Supabase) and make them accessible anytime through the web dashboard, eliminating the need for printed sign-in sheets or manual data entry. 
+6. Test the device using section 4-1 of PUP Computer Engineering Department.
+
+
+Scope
+TapIn is conceived as an embedded system prototyping platform targeted for deployment with the students of Section 4-1 from the Computer Engineering department at the Polytechnic University of the Philippines. The system shall carry out two primary tasks – attendance tracking and seat allocation – via one single RFID operation on entering the classroom.
+
+
+
+
+System Function
+1. RFID-based Student Identification
+Upon entry into the classroom, the student's RFID-embedded ID card is read by the MFRC522 module. Each registered card corresponds to a specific student record stored in the Supabase database. Unregistered or unknown cards will not be accepted and will trigger a visual and audio rejection feedback via the red LED and buzzer. 
+
+
+2. Automatic Attendance Logging
+The system automatically records the student's attendance status based on the time of the RFID tap relative to the session's configured time window:
+* Present — tap falls within the allowable time period
+* Late — tap occurs after the allowable time period has expired
+* Absent — no tap is recorded by the end of the attendance period
+Each log is timestamped using network time synchronized via NTP (Network Time Protocol) and immediately synced to the Supabase cloud database via WiFi.  
+3.  Automatic Seat Allocation
+Upon a successful RFID tap, the system retrieves and displays the student's pre-assigned seat number on the LCD screen. Seat assignments are configured prior to the session through the web dashboard based on the room capacity and enrolled student list.  
+
+
+4. Web-Based Session Configuration and Monitoring 
+All administrative tasks are handled through a web-based dashboard accessible via any browser on any device connected to the internet. Through this dashboard, the faculty or administrator can:
+1. Register students and link their RFID card UIDs to their respective records
+2. Set the total room seating capacity and assign seat numbers per student
+3. Configure the attendance time window (start time and late cutoff) before each session
+4. Select the session type (regular class or departmental examination)
+5. Monitor attendance status in real time as students tap in
+6. View and export the complete attendance log after each session
+
+
+5. Cloud-Based Attendance Log Storage 
+All attendance records are stored in Supabase and are accessible anytime through the web dashboard. The stored data includes each student's name, attendance status, and exact timestamp per session, eliminating the need for printed forms or manual record-keeping.
+ 
+3. SYSTEM DESIGN
+
+
+Materials
+The following hardware and software requirements are necessary for the development of TapIn: A Smart Classroom Device for Real-Time Attendance Monitoring and Seat Assignment.
+
+
+COMPONENT
+	DESCRIPTION
+	QTY
+	ESP32 Development Board
+	Main microcontroller for processing and control
+	1
+	MFRC522 RFID Reader Module
+	Reads student RFID cards via SPI interface
+	1
+	RFID Cards/Tags
+	For testing and student ID simulation
+	1
+	16x2 LCD with I2C Module
+	Displays seat number and attendance status
+	1
+	Green LED
+	Visual feedback for successful tap
+	1
+	Red LED
+	Visual feedback for rejected/invalid tap
+	1
+	Buzzer
+	Audio feedback on card tap
+	1
+	Resistors (220Ω)
+	Current limiting for LEDs
+	2
+	Breadboard
+	Prototyping and component connections
+	1
+	Jumper Wires (M-M, M-F)
+	Electrical connections between components
+	1 set
+	USB Power Adapter (5V)
+	Power supply and USB interface for programming the ESP32 board.
+	1
+	Supabase (Free Tier) 
+	Cloud database for storing attendance logs, student records, and session data 
+	–
+	
+
+
+
+Schematic Diagram
+Figure 1. Schematic Diagram for the Development of TapIn  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Block Diagram
+Figure 2: System Architecture of the TapIn Smart Classroom Device  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+The system utilizes an ESP32 as the main microcontroller with wireless connectivity to the database and local web browser through Wi-Fi. The MFRC522 serves as the input device for scanning RFID cards for attendance logging. For every successful log, the ESP32 activates the green LED, sounds the piezo buzzer, and displays the assigned seat number on the 16×2 LCD. If an invalid RFID card is detected, the red LED is activated instead. Attendance records are reflected in the local web browser, while all collected data are stored in the Supabase database.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Website Mockup
+Figure 3:Website Login
+  
+
+Figure 4:Website Main Dashboard
+  
+
+
+
+Figure 5:Website Event Setup Page
+  
+
+  
+
+
+
+
+
+
+
+Figure 6:Website Recorded Sessions Page
+  
+
+  
+
+
+
+4. CONCLUSION
+Summary
+        TapIn is an embedded systems-based device designed to automate and integrate two of the most repetitive administrative tasks in academic settings — attendance monitoring and seat assignment. By leveraging RFID technology, cloud database storage via Supabase, and a web-based management dashboard, the system enables students to complete both processes through a single ID tap upon entering the classroom. The ESP32 microcontroller serves as the core of the hardware, handling RFID reading, network time synchronization via NTP, LCD display output, and WiFi-based communication with the Supabase cloud database. Faculty and administrators manage all configurations and monitor attendance entirely through the web dashboard, with no need for printed sheets, manual data entry, or physical input on the device. 
+
+
+Expected Outcomes
+By the end of the project, the following outcomes are expected:
+   1. A fully functional TapIn prototype that accurately reads student RFID cards and records attendance status in real time.
+   2. Correct and simultaneous seat number assignment is displayed on the LCD upon every successful tap.
+   3. A working web dashboard that allows faculty to configure sessions, register students, assign seats, and monitor attendance live.
+   4. A reliable cloud database (Supabase) integration that stores all session and attendance data and makes it retrievable at any time.
+   5. Successful pilot testing with Section 4-1 of the PUP Computer Engineering Department, demonstrating the system's accuracy, usability, and practical value as a replacement for manual attendance and seating processes.
+
+
+5. REFERENCES
+Hajri, E. A., Hafeez, F., & N, A. A., V. (2019). Fully Automated classroom attendance system. International Journal of Interactive Mobile Technologies (iJIM), 13(08), 95. https://doi.org/10.3991/ijim.v13i08.10100
+
+
+Iro, Z. S., Iro, M. S., Salisu, M., & Olalekan, V. O. (2025). AUTOMATED EXAMINATION SEAT ALLOCATION AND CHART GENERATION SYSTEM. FUDMA Journal of Sciences, 9(6), 156–164. https://doi.org/10.33003/fjs-2025-0906-3538
